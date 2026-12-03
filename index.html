@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Multi Circle KML Generator — Precision radius maps in seconds</title>
+<title>KML Generator by Rank Orbit — Precision radius maps in seconds</title>
 <meta name="description" content="Generate precise radius circles as KML, Excel and Google My Maps-ready sheets. 361-point geodesic rings, up to 20 circles, all in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +49,13 @@ h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em;
   background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--bd)}
 .nav .wrap{display:flex;align-items:center;gap:18px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-family:"Plus Jakarta Sans",sans-serif;font-size:1.05rem}
+.brand-img{height:20px;width:auto;display:block}
+.brand-img.on-light{display:none}
+:root[data-theme="light"] .brand-img.on-light{display:block}
+:root[data-theme="light"] .brand-img.on-dark{display:none}
+.brand-sep{width:1px;height:22px;background:var(--bd2)}
+.brand-tool{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:600 .74rem/1 Inter,sans-serif;letter-spacing:.02em;
+  color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 28%,transparent)}
 .logo-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
   background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 8px 24px -8px var(--ac)}
 .nav-links{display:flex;gap:26px;margin-left:auto;font-size:.92rem;color:var(--mut)}
@@ -71,7 +78,7 @@ h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em;
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--bd2);
   background:var(--card);font-size:.82rem;color:var(--mut)}
-.pill b{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acx);padding:3px 9px;border-radius:999px;font-size:.72rem;letter-spacing:.04em}
+.pill b{white-space:nowrap;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acx);padding:3px 9px;border-radius:999px;font-size:.72rem;letter-spacing:.04em}
 .hero h1{font-size:clamp(2.4rem,5.4vw,4.1rem);line-height:1.04;margin:22px 0 18px;font-weight:800}
 .grad{background:linear-gradient(120deg,var(--ac) 10%,var(--ac2) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{font-size:1.13rem;color:var(--mut);max-width:560px;margin:0 0 30px}
@@ -198,6 +205,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 }
 @media (max-width:620px){
   .features,.steps,.split{grid-template-columns:1fr}
+  .nav .btn-primary{display:none}.brand-img{height:15px}.nav .wrap{gap:10px}
   .hero{padding:50px 0 30px}.main,.side{padding:18px}
   .radar .tag{display:none}.cta-band{padding:30px 20px}
   .tool button.tab .lbl-long,.tool button.tab .lbl-long{margin-left:-4px}
@@ -217,9 +225,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 <!-- ================= NAV ================= -->
 <nav class="nav">
   <div class="wrap">
-    <a href="#" class="logo">
-      <span class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#04120c" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="#04120c"/></svg></span>
-      <span>Circle<span class="grad">KML</span></span>
+    <a href="#" class="logo" aria-label="Rank Orbit KML Generator">
+      <img class="brand-img on-dark" src="assets/rankorbit-logo-light-text.png" alt="Rank Orbit">
+      <img class="brand-img on-light" src="assets/rankorbit-logo-dark-text.png" alt="Rank Orbit">
+      <span class="brand-sep"></span>
+      <span class="brand-tool"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>KML Generator</span>
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
@@ -240,7 +250,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 <header class="hero">
   <div class="wrap">
     <div>
-      <span class="pill"><b>PRO</b> Geodesic accuracy · 361 points per ring</span>
+      <span class="pill"><b>RANK ORBIT</b> Geodesic accuracy · 361 points per ring</span>
       <h1>Precision radius maps,<br><span class="grad">exported in seconds.</span></h1>
       <p class="lead">Drop a center point, pick your radius and instantly export KML, Excel and Google My Maps–ready sheets — from a single circle to twenty concentric service areas.</p>
       <div class="cta-row">
@@ -444,8 +454,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 <footer>
   <div class="wrap">
-    <span class="logo" style="font-size:.95rem"><span>Circle<span class="grad">KML</span></span></span>
-    <span>© <span id="yr"></span> Multi Circle KML Generator · Runs 100% in your browser</span>
+    <span class="logo">
+      <img class="brand-img on-dark" src="assets/rankorbit-logo-light-text.png" alt="Rank Orbit" style="height:16px">
+      <img class="brand-img on-light" src="assets/rankorbit-logo-dark-text.png" alt="Rank Orbit" style="height:16px">
+      <span class="brand-sep"></span><span class="brand-tool">KML Generator</span>
+    </span>
+    <span>© <span id="yr"></span> Rank Orbit · Multi Circle KML Generator · Runs 100% in your browser</span>
   </div>
 </footer>
 
