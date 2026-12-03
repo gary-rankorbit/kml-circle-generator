@@ -1,0 +1,4 @@
+# Tell search engines not to index anything on this site (Apache with mod_headers)
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+</IfModule>

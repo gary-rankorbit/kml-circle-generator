@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KML Generator by Rank Orbit — Precision radius maps in seconds</title>
+<meta name="description" content="Generate precise radius circles as KML, Excel and Google My Maps-ready sheets. 361-point geodesic rings, up to 20 circles, all in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- Theme ---------- */
+:root{
+  --bg:#06070f;--bg2:#0b0d1a;--card:rgba(20,22,40,.72);--card-solid:#10121f;--field:#0a0c18;
+  --tx:#eceefb;--mut:#9599b8;--bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.14);
+  --ac:#1e9bff;--ac2:#7b2bff;--gold:#c08bff;--acx:#fff;
+  --glow:0 0 0 1px rgba(30,155,255,.25),0 20px 60px -20px rgba(123,43,255,.35);
+  --shadow:0 30px 80px -30px rgba(0,0,0,.7);
+  --r:18px;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f7fc;--bg2:#eef0f9;--card:rgba(255,255,255,.85);--card-solid:#fff;--field:#f7f8fd;
+  --tx:#0e1030;--mut:#5d6185;--bd:rgba(14,16,48,.08);--bd2:rgba(14,16,48,.15);
+  --ac:#0a74ff;--ac2:#6a1bff;--gold:#9b4dff;--acx:#fff;
+  --glow:0 0 0 1px rgba(10,116,255,.2),0 20px 50px -24px rgba(106,27,255,.35);
+  --shadow:0 30px 70px -35px rgba(14,16,48,.35);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* background ambience */
+.bg-fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bg-fx::before{content:"";position:absolute;width:900px;height:900px;left:-250px;top:-380px;border-radius:50%;
+  background:radial-gradient(circle,rgba(30,155,255,.18),transparent 62%)}
+.bg-fx::after{content:"";position:absolute;width:800px;height:800px;right:-300px;top:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(123,43,255,.16),transparent 62%)}
+.grid-fx{position:absolute;inset:0;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 65%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 65%)}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--bd)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-family:"Plus Jakarta Sans",sans-serif;font-size:1.05rem}
+.brand-img{height:20px;width:auto;display:block}
+.brand-img.on-light{display:none}
+:root[data-theme="light"] .brand-img.on-light{display:block}
+:root[data-theme="light"] .brand-img.on-dark{display:none}
+.brand-sep{width:1px;height:22px;background:var(--bd2)}
+.brand-tool{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:600 .74rem/1 Inter,sans-serif;letter-spacing:.02em;
+  color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid color-mix(in srgb,var(--ac) 28%,transparent)}
+.logo-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 8px 24px -8px var(--ac)}
+.nav-links{display:flex;gap:26px;margin-left:auto;font-size:.92rem;color:var(--mut)}
+.nav-links a:hover{color:var(--tx)}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd2);background:transparent;color:var(--tx);display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{background:var(--bd)}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:0;cursor:pointer;
+  font:600 .95rem/1 Inter,sans-serif;transition:transform .15s,box-shadow .2s,background .2s;white-space:nowrap}
+.btn-primary,.tool button:not(.sec):not(.tab){background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acx);box-shadow:0 10px 30px -12px var(--ac)}
+.btn-primary:hover,.tool button:not(.sec):not(.tab):hover{transform:translateY(-1px);box-shadow:0 16px 40px -14px var(--ac)}
+.btn-ghost,.tool button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd2)}
+.btn-ghost:hover,.tool button.sec:hover{background:var(--bd)}
+.btn-lg{padding:15px 24px;font-size:1rem;border-radius:14px}
+
+/* ---------- Hero ---------- */
+.hero{padding:80px 0 60px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--bd2);
+  background:var(--card);font-size:.82rem;color:var(--mut)}
+.pill b{white-space:nowrap;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acx);padding:3px 9px;border-radius:999px;font-size:.72rem;letter-spacing:.04em}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.1rem);line-height:1.04;margin:22px 0 18px;font-weight:800}
+.grad{background:linear-gradient(120deg,var(--ac) 10%,var(--ac2) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.13rem;color:var(--mut);max-width:560px;margin:0 0 30px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:34px;margin-top:42px;flex-wrap:wrap}
+.stat strong{display:block;font:800 1.7rem/1 "Plus Jakarta Sans",sans-serif}
+.stat span{font-size:.82rem;color:var(--mut)}
+
+/* radar visual */
+.radar{position:relative;aspect-ratio:1;max-width:460px;width:100%;margin-left:auto}
+.radar .ring{position:absolute;inset:0;margin:auto;border-radius:50%;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);
+  background:radial-gradient(circle,transparent 60%,color-mix(in srgb,var(--ac) 6%,transparent))}
+.radar .ring:nth-child(1){width:22%;height:22%}
+.radar .ring:nth-child(2){width:44%;height:44%;border-color:color-mix(in srgb,var(--ac) 35%,transparent)}
+.radar .ring:nth-child(3){width:66%;height:66%;border-color:color-mix(in srgb,var(--ac2) 30%,transparent)}
+.radar .ring:nth-child(4){width:88%;height:88%;border-color:color-mix(in srgb,var(--ac2) 22%,transparent);border-style:dashed}
+.radar .sweep{position:absolute;inset:6%;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0deg,color-mix(in srgb,var(--ac) 30%,transparent) 50deg,transparent 52deg);
+  animation:spin 6s linear infinite;mask:radial-gradient(circle,#000 69%,transparent 70%);-webkit-mask:radial-gradient(circle,#000 69%,transparent 70%)}
+.radar .pulse{position:absolute;inset:0;margin:auto;width:22%;height:22%;border-radius:50%;border:2px solid var(--ac);animation:pulse 3.2s ease-out infinite}
+.radar .pin{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--ac);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 25%,transparent),0 0 30px var(--ac)}
+.radar .tag{position:absolute;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd2);backdrop-filter:blur(10px);
+  font-size:.78rem;box-shadow:var(--shadow);white-space:nowrap}
+.radar .tag small{display:block;color:var(--mut);font-size:.7rem}
+.radar .t1{top:8%;left:-4%}.radar .t2{bottom:12%;right:-6%}.radar .t3{top:46%;right:-10%}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(4);opacity:0}}
+
+/* ---------- Sections ---------- */
+section{padding:70px 0;scroll-margin-top:60px}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);font-weight:700}
+.sec-head{text-align:center;max-width:680px;margin:0 auto 44px}
+.sec-head h2{font-size:clamp(1.8rem,3.4vw,2.6rem);margin:10px 0 12px}
+.sec-head p{color:var(--mut);margin:0}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{padding:24px;border-radius:var(--r);background:var(--card);border:1px solid var(--bd);transition:border-color .2s,transform .2s}
+.feat:hover{border-color:color-mix(in srgb,var(--ac) 40%,transparent);transform:translateY(-3px)}
+.feat .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;
+  background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.feat h3{font-size:1.05rem;margin-bottom:6px}
+.feat p{color:var(--mut);font-size:.93rem;margin:0}
+
+/* ---------- Tool ---------- */
+.tool-shell{border-radius:24px;padding:1px;background:linear-gradient(140deg,color-mix(in srgb,var(--ac) 55%,transparent),var(--bd) 35%,var(--bd) 65%,color-mix(in srgb,var(--ac2) 45%,transparent));box-shadow:var(--shadow)}
+.tool{border-radius:23px;background:var(--card-solid);overflow:hidden}
+.tool-bar{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--bg) 40%,var(--card-solid))}
+.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.tool-bar .ttl{font-weight:600;font-size:.9rem}
+.tool-bar .live{margin-left:auto;font-size:.76rem;color:var(--mut);display:flex;align-items:center;gap:6px}
+.tool-bar .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.tool-body{display:grid;grid-template-columns:340px 1fr;min-height:560px}
+.side{padding:22px;border-right:1px solid var(--bd);background:color-mix(in srgb,var(--bg) 25%,var(--card-solid))}
+.main{padding:22px 26px 26px;min-width:0}
+.side h3,.panel h3{font-size:1rem;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:.84rem;margin:0 0 8px}
+.tool label{display:block;font-weight:600;font-size:.82rem;margin:14px 0 6px;color:var(--tx)}
+.tool input,.tool select,.tool textarea{width:100%;padding:11px 12px;border:1px solid var(--bd2);border-radius:11px;background:var(--field);color:var(--tx);
+  font:inherit;font-size:.93rem;transition:border-color .15s,box-shadow .15s;outline:none}
+.tool input:focus,.tool select:focus,.tool textarea:focus{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}
+.tool select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239599b8' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+.tool select option{background:var(--card-solid);color:var(--tx)}
+.tool .row{display:flex;gap:12px;flex-wrap:wrap}.tool .row>*{flex:1 1 150px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:16px;padding:12px;border-radius:11px;border:1px solid var(--bd2);background:var(--field);cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--ac);margin:0}
+.chk label{margin:0!important;cursor:pointer}
+.tool textarea{min-height:200px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;resize:vertical}
+.tool textarea.plain{font-family:inherit;font-size:.93rem;min-height:96px}
+.note{color:var(--mut);font-size:.84rem;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ac) 6%,transparent);border:1px solid color-mix(in srgb,var(--ac) 14%,transparent);transition:background .4s,border-color .4s,color .4s}
+.note.flash{background:color-mix(in srgb,var(--ac) 18%,transparent);border-color:var(--ac);color:var(--tx)}
+.side .mini{margin-top:18px;padding:14px;border-radius:14px;border:1px dashed var(--bd2);font-size:.8rem;color:var(--mut)}
+.side .mini b{color:var(--tx)}
+
+.tabs{display:flex;gap:6px;padding:5px;border-radius:14px;background:var(--field);border:1px solid var(--bd);margin-bottom:20px;overflow-x:auto}
+.tool button.tab{flex:1;background:transparent;border:0;color:var(--mut);padding:10px 14px;border-radius:10px;cursor:pointer;font:600 .86rem Inter,sans-serif;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px}
+.tool button.tab:hover{color:var(--tx)}
+.tool button.tab.on{background:var(--card-solid);color:var(--tx);box-shadow:0 1px 0 var(--bd2),0 6px 18px -8px rgba(0,0,0,.5)}
+.tool button.tab .lbl-long{margin-left:-4px}
+.tool button.tab .n{font-size:.68rem;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.panel{display:none;animation:fade .25s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.actions button{padding:12px 18px;border-radius:12px;font:600 .92rem Inter,sans-serif;cursor:pointer;border:0;display:inline-flex;align-items:center;gap:8px}
+.out-wrap{position:relative;margin-top:16px}
+.out-wrap .badge{position:absolute;right:10px;top:10px;font-size:.68rem;padding:3px 8px;border-radius:6px;background:var(--card-solid);border:1px solid var(--bd2);color:var(--mut);pointer-events:none}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+
+/* ---------- Steps / FAQ ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.step{padding:26px;border-radius:var(--r);border:1px solid var(--bd);background:var(--card);position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);font:800 2.4rem/1 "Plus Jakarta Sans",sans-serif;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:12px}
+.step h3{font-size:1.05rem;margin-bottom:6px}.step p{margin:0;color:var(--mut);font-size:.93rem}
+.faq{max-width:780px;margin:0 auto;display:grid;gap:10px}
+.faq details{border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:4px 20px}
+.faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:600;display:flex;justify-content:space-between;gap:14px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--ac);font-size:1.3rem;line-height:1;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 16px;color:var(--mut);font-size:.94rem}
+
+.cta-band{margin:20px auto 0;padding:46px;border-radius:24px;text-align:center;border:1px solid var(--bd2);
+  background:radial-gradient(ellipse at top,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),var(--card)}
+.cta-band h2{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:10px}
+.cta-band p{color:var(--mut);margin:0 0 22px}
+footer{border-top:1px solid var(--bd);padding:28px 0;margin-top:60px;color:var(--mut);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;z-index:100;padding:12px 18px;border-radius:12px;
+  background:var(--card-solid);border:1px solid var(--ac);box-shadow:var(--shadow);font-size:.9rem;font-weight:600;transition:all .3s;pointer-events:none;display:flex;gap:8px;align-items:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  .hero .wrap{grid-template-columns:1fr}.radar{max-width:360px;margin:10px auto 0}
+  .features,.steps{grid-template-columns:1fr 1fr}
+  .tool-body{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--bd)}
+  .nav-links{display:none}.nav-actions{margin-left:auto}
+}
+@media (max-width:620px){
+  .features,.steps,.split{grid-template-columns:1fr}
+  .nav .btn-primary{display:none}.brand-img{height:15px}.nav .wrap{gap:10px}
+  .hero{padding:50px 0 30px}.main,.side{padding:18px}
+  .radar .tag{display:none}.cta-band{padding:30px 20px}
+  .tool button.tab .lbl-long,.tool button.tab .lbl-long{margin-left:-4px}
+.tool button.tab .n{display:none}
+  .tabs{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+<script>
+(function(){var t=localStorage.getItem('kml-theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="bg-fx"><div class="grid-fx"></div></div>
+
+<!-- ================= NAV ================= -->
+<nav class="nav">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="Rank Orbit KML Generator">
+      <img class="brand-img on-dark" src="assets/rankorbit-logo-light-text.png" alt="Rank Orbit">
+      <img class="brand-img on-light" src="assets/rankorbit-logo-dark-text.png" alt="Rank Orbit">
+      <span class="brand-sep"></span>
+      <span class="brand-tool"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>KML Generator</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#generator">Generator</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      </button>
+      <button class="icon-btn" id="lockBtn" aria-label="Lock" title="Lock tool">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+      <a href="#generator" class="btn btn-primary">Open generator</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill"><b>RANK ORBIT</b> Geodesic accuracy · 361 points per ring</span>
+      <h1>Precision radius maps,<br><span class="grad">exported in seconds.</span></h1>
+      <p class="lead">Drop a center point, pick your radius and instantly export KML, Excel and Google My Maps–ready sheets — from a single circle to twenty concentric service areas.</p>
+      <div class="cta-row">
+        <a href="#generator" class="btn btn-primary btn-lg">Start generating
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#how" class="btn btn-ghost btn-lg">See how it works</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>361</strong><span>points per circle</span></div>
+        <div class="stat"><strong>20</strong><span>circles per export</span></div>
+        <div class="stat"><strong>4</strong><span>export formats</span></div>
+        <div class="stat"><strong>100%</strong><span>in-browser &amp; private</span></div>
+      </div>
+    </div>
+    <div class="radar" aria-hidden="true">
+      <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      <div class="sweep"></div><div class="pulse"></div><div class="pin"></div>
+      <div class="tag t1">📍 Business location<small>41.0869, -104.8090</small></div>
+      <div class="tag t2">⭕ Circle 1 → 10<small>miles · polygon</small></div>
+      <div class="tag t3">📄 final_map.xlsx<small>ready to import</small></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= FEATURES ================= -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Built for local SEO &amp; mapping</span>
+      <h2>Everything you need for service-area maps</h2>
+      <p>One center point. Multiple formats. Zero manual plotting.</p>
+    </div>
+    <div class="features">
+      <div class="feat reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div>
+        <h3>Geodesic circles</h3><p>True great-circle math on the WGS84 radius — 361 coordinates, 6 decimal precision.</p></div>
+      <div class="feat reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
+        <h3>Clean KML export</h3><p>Polygon, outline or both — with colored styles and an optional center pin.</p></div>
+      <div class="feat reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></div>
+        <h3>Excel per circle</h3><p>One sheet per radius, longitude &amp; latitude columns — ready for any GIS workflow.</p></div>
+      <div class="feat reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <h3>KML Workbench layout</h3><p>Center pin, polygon and north-point pins laid out exactly like your CSV template.</p></div>
+      <div class="feat reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1"/></svg></div>
+        <h3>Business-rich My Maps</h3><p>Services rotate through every pin with name, address, phone, GMB &amp; website.</p></div>
+      <div class="feat reveal"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>Private by design</h3><p>Everything runs locally in your browser. Your client data never leaves your device.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GENERATOR ================= -->
+<section id="generator">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">The generator</span>
+      <h2>Multi Circle KML Generator</h2>
+      <p>Set your center once — then export to whichever format you need.</p>
+    </div>
+
+    <div class="tool-shell reveal">
+    <div class="tool">
+      <div class="tool-bar">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <span class="ttl">circle-generator.kml</span>
+        <span class="live">Runs locally</span>
+      </div>
+
+      <div class="tool-body">
+        <!-- Shared settings -->
+        <aside class="side">
+          <h3>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Center &amp; units
+          </h3>
+          <p class="sub">Shared by every export.</p>
+
+          <label for="center">Center (lat, lon)</label>
+          <input id="center" value="41.0868626162145,-104.80895079533639">
+
+          <label for="units">Radius units</label>
+          <select id="units"><option value="1609.344">Miles</option><option value="1000">Kilometers</option><option value="1">Meters</option><option value="0.3048">Feet</option><option value="1852">Nautical miles</option></select>
+
+          <label for="xn">Create circles 1 to</label>
+          <select id="xn"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select>
+
+          <div class="mini">
+            <b>Tip:</b> Paste coordinates straight from Google Maps (right-click a spot → copy the numbers). “Create circles 1 to” is used by all three Excel exports.
+          </div>
+        </aside>
+
+        <!-- Tabs -->
+        <div class="main">
+          <div class="tabs" role="tablist">
+            <button class="tab on" data-tab="p-kml"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>KML</button>
+            <button class="tab" data-tab="p-xl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>Excel<span class="lbl-long">sheets</span></button>
+            <button class="tab" data-tab="p-final"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Final<span class="lbl-long">sheet</span></button>
+            <button class="tab" data-tab="p-map"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16M16 6v16"/></svg>Final map<span class="n">PRO</span></button>
+          </div>
+
+          <!-- KML -->
+          <div class="panel on" id="p-kml">
+            <h3>Generate KML</h3>
+            <p class="sub">Single circle export for Google Earth &amp; My Maps.</p>
+            <div class="row">
+              <div><label for="rad">Radius value (1 circle)</label>
+              <select id="rad"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select></div>
+              <div><label for="geom">Geometry</label>
+              <select id="geom"><option value="poly">Polygon (fill)</option><option value="line">Line (outline)</option><option value="both">Both</option></select></div>
+            </div>
+            <div class="chk"><input type="checkbox" id="inc" checked><label for="inc">Include center point</label></div>
+            <div class="actions"><button id="gen" style="flex:1;justify-content:center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Generate KML</button></div>
+            <div class="out-wrap">
+              <span class="badge">KML output</span>
+              <textarea id="out" readonly placeholder="Click Generate KML and the result will appear here"></textarea>
+            </div>
+            <div class="actions">
+              <button id="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>Download .kml</button>
+              <button class="sec" id="cp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
+            </div>
+          </div>
+
+          <!-- Excel -->
+          <div class="panel" id="p-xl">
+            <h3>Excel (one sheet per circle)</h3>
+            <p class="sub">Raw coordinates for every radius from 1 up to your chosen count.</p>
+            <div class="actions"><button id="xl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>Download Excel</button></div>
+            <p class="note" id="xmsg">Uses the center and units entered above. Sheets are named “Circle 1”, “Circle 2” and so on, where each circle’s radius matches its number. Column A holds longitude and column B holds latitude (361 rows per sheet).</p>
+          </div>
+
+          <!-- Final sheet -->
+          <div class="panel" id="p-final">
+            <h3>Final sheet (KML Workbench / CSV layout)</h3>
+            <p class="sub">Center pin + polygon + north-point pins, per circle.</p>
+            <label for="pname">Pin name</label><input id="pname" placeholder="e.g. Advantage Express Movers/Arlington">
+            <label for="pdesc">Description</label><input id="pdesc" placeholder="e.g. Business Name:<br>Advantage Express">
+            <div class="actions"><button id="xl2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>Download Final Excel</button></div>
+            <p class="note" id="xmsg2">Creates one sheet per circle, from Circle 1 up to the number chosen in “Create circles 1 to”. Each sheet contains the center pin, the polygon (361 coordinates) and two pins at the circle’s north point, laid out like your CSV.</p>
+          </div>
+
+          <!-- Final map -->
+          <div class="panel" id="p-map">
+            <h3>Business details + Final Map Excel</h3>
+            <p class="sub">Rich, rotating descriptions on every pin — ready for Google My Maps.</p>
+            <div class="split">
+              <div><label for="bname">Business name</label><input id="bname"></div>
+              <div><label for="bphone">Business phone</label><input id="bphone"></div>
+            </div>
+            <label for="baddr">Business address</label><input id="baddr">
+            <label for="bdesc">Business description</label><textarea id="bdesc" class="plain"></textarea>
+            <label for="bsvc">Services (one per line)</label><textarea id="bsvc" class="plain" style="min-height:120px"></textarea>
+            <div class="split">
+              <div><label for="bgmb">Google My Business profile link</label><input id="bgmb"></div>
+              <div><label for="bweb">Website link</label><input id="bweb"></div>
+            </div>
+            <div class="actions"><button id="xl3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>Download Final Map Excel</button></div>
+            <p class="note" id="xmsg3">The center is used as the business location pin, and the “Create circles 1 to” selector applies here too. Service names repeat down the name column, and the order of the services in each description rotates from row to row. To stay within the My Maps row limit, each sheet holds up to 5 circles.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>From coordinates to map in three steps</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Set your center</h3><p>Paste the business latitude &amp; longitude and choose miles, kilometers, meters, feet or nautical miles.</p></div>
+      <div class="step reveal"><h3>Pick an export</h3><p>KML for Google Earth, Excel for raw data, or the Final Map sheet packed with business details.</p></div>
+      <div class="step reveal"><h3>Import &amp; publish</h3><p>Drop the file into Google My Maps or Google Earth — your service-area circles appear instantly.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions, answered</h2>
+    </div>
+    <div class="faq reveal">
+      <details><summary>How accurate are the circles?</summary><p>Each ring uses spherical destination-point math on the WGS84 equatorial radius, producing 361 points (bearing 359° down to 0° and back) rounded to 6 decimals — roughly 10 cm precision.</p></details>
+      <details><summary>Why does the Final Map export split into multiple sheets?</summary><p>Google My Maps limits rows per layer, so each sheet holds up to 5 circles. Import each sheet as its own layer.</p></details>
+      <details><summary>Is my business data uploaded anywhere?</summary><p>No. All generation happens in your browser. The only external request is loading the open-source SheetJS library used to build Excel files.</p></details>
+      <details><summary>Which apps can open the KML?</summary><p>Google Earth, Google My Maps, QGIS, ArcGIS and virtually every GIS tool that supports KML 2.2.</p></details>
+    </div>
+
+    <div class="cta-band reveal">
+      <h2>Ready to map your service area?</h2>
+      <p>Generate your first circle in under ten seconds.</p>
+      <a href="#generator" class="btn btn-primary btn-lg">Open the generator</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">
+      <img class="brand-img on-dark" src="assets/rankorbit-logo-light-text.png" alt="Rank Orbit" style="height:16px">
+      <img class="brand-img on-light" src="assets/rankorbit-logo-dark-text.png" alt="Rank Orbit" style="height:16px">
+      <span class="brand-sep"></span><span class="brand-tool">KML Generator</span>
+    </span>
+    <span>© <span id="yr"></span> Rank Orbit · Multi Circle KML Generator · Runs 100% in your browser</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg><span></span></div>
+
+<!-- ================= ORIGINAL TOOL LOGIC (unchanged) ================= -->
+<script>
+var COLORS=['e6194b','3cb44b','4363d8','f58231','911eb4','008080','9a6324','808000','f032e6','000075'];
+function dest(lat,lon,d,b){
+  var R=6378137,p=lat*Math.PI/180,l=lon*Math.PI/180,a=d/R;
+  var p2=Math.asin(Math.sin(p)*Math.cos(a)+Math.cos(p)*Math.sin(a)*Math.cos(b));
+  var l2=l+Math.atan2(Math.sin(b)*Math.sin(a)*Math.cos(p),Math.cos(a)-Math.sin(p)*Math.sin(p2));
+  return [((l2*180/Math.PI+540)%360)-180,p2*180/Math.PI];
+}
+function ring(lat,lon,m){
+  // Coordinates are lon,lat only (no altitude). Same as Scott Murray's tool: 361 points, bearing 359 down to 0 and back to 359 (counter-clockwise), 6 decimals
+  var c=[];
+  for(var i=0;i<=360;i++){var q=dest(lat,lon,m,((359-i+360)%360)*Math.PI/180);c.push(+q[0].toFixed(6)+','+(+q[1].toFixed(6)));}
+  return c.join(' ');
+}
+function kmlColor(hex,a){return a+hex.slice(4,6)+hex.slice(2,4)+hex.slice(0,2);}
+document.getElementById('gen').onclick=function(){
+  var out=document.getElementById('out');
+  var cp=document.getElementById('center').value.split(',');
+  var lat=parseFloat(cp[0]),lon=parseFloat(cp[1]);
+  if(isNaN(lat)||isNaN(lon)||Math.abs(lat)>90||Math.abs(lon)>180){out.value='The center is not valid. Use the format: 41.08, -104.80';return;}
+  var u=+document.getElementById('units').value,g=document.getElementById('geom').value;
+  var uName=document.getElementById('units').selectedOptions[0].text.toLowerCase();
+  var rows=[parseFloat(document.getElementById('rad').value)];
+  if(!rows.length){out.value='Please choose a radius for at least one circle.';return;}
+  var k='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>Circles</name>\n';
+  rows.forEach(function(r,i){
+    var col=COLORS[i%COLORS.length],c=ring(lat,lon,r*u);
+    k+='<Placemark>\n<name>Circle '+(i+1)+' ('+r+' '+uName+')</name>\n<Style>'+
+      '<LineStyle><color>'+kmlColor(col,'ff')+'</color><width>2</width></LineStyle>'+
+      '<PolyStyle><color>'+kmlColor(col,g==='both'?'44':'66')+'</color><fill>'+(g==='line'?0:1)+'</fill><outline>1</outline></PolyStyle></Style>\n';
+    if(g==='line')k+='<LineString><tessellate>1</tessellate><coordinates>\n'+c+'\n</coordinates></LineString>\n';
+    else k+='<Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>\n'+c+'\n</coordinates></LinearRing></outerBoundaryIs></Polygon>\n';
+    k+='</Placemark>\n';
+  });
+  if(document.getElementById('inc').checked)k+='<Placemark><name>Center</name><Point><coordinates>\n'+(+lon.toFixed(6))+','+(+lat.toFixed(6))+'\n</coordinates></Point></Placemark>\n';
+  k+='</Document>\n</kml>';
+  out.value=k;
+};
+document.getElementById('out').addEventListener('click',function(){
+  var o=this,v=o.value,p=o.selectionStart;if(o.selectionEnd!==p)return;
+  var a=v.lastIndexOf('\n',p-1)+1,e=v.indexOf('\n',p);if(e<0)e=v.length;
+  var line=v.slice(a,e);if(line.trim()&&/^[-\d.,\s]+$/.test(line))o.setSelectionRange(a,e);
+});
+document.getElementById('xl').onclick=function(){
+  var msg=document.getElementById('xmsg');
+  if(!window.XLSX){msg.textContent='The Excel library could not be loaded. Check your internet connection and refresh the page.';return;}
+  var cp=document.getElementById('center').value.split(','),lat=parseFloat(cp[0]),lon=parseFloat(cp[1]);
+  if(isNaN(lat)||isNaN(lon)||Math.abs(lat)>90||Math.abs(lon)>180){msg.textContent='The center is not valid. Use the format: 41.08, -104.80';return;}
+  var u=+document.getElementById('units').value,N=+document.getElementById('xn').value,wb=XLSX.utils.book_new();
+  for(var k=1;k<=N;k++){
+    var pts=[];
+    for(var i=0;i<=360;i++){var q=dest(lat,lon,k*u,((359-i+360)%360)*Math.PI/180);pts.push([+q[0].toFixed(6),+q[1].toFixed(6)]);}
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(pts),'Circle '+k);
+  }
+  XLSX.writeFile(wb,'circles.xlsx');
+  msg.textContent='circles.xlsx is ready: Circle 1 to Circle '+N+', 361 rows per sheet.';
+};
+document.getElementById('xl2').onclick=function(){
+  var msg=document.getElementById('xmsg2');
+  if(!window.XLSX){msg.textContent='The Excel library could not be loaded. Check your internet connection and refresh the page.';return;}
+  var cp=document.getElementById('center').value.split(','),lat=parseFloat(cp[0]),lon=parseFloat(cp[1]);
+  if(isNaN(lat)||isNaN(lon)||Math.abs(lat)>90||Math.abs(lon)>180){msg.textContent='The center is not valid. Use the format: 41.08, -104.80';return;}
+  var u=+document.getElementById('units').value,N=+document.getElementById('xn').value,wb=XLSX.utils.book_new();
+  var pn=document.getElementById('pname').value,pd=document.getElementById('pdesc').value;
+  var clat=+lat.toFixed(6),clon=+lon.toFixed(6);
+  for(var k=1;k<=N;k++){
+    var pts=[];
+    for(var i=0;i<=360;i++){var q=dest(lat,lon,k*u,((359-i+360)%360)*Math.PI/180);pts.push([+q[0].toFixed(6),+q[1].toFixed(6)]);}
+    var co=pts.map(function(p){return p[0]+','+p[1]+',0';}).join('\n');
+    var rows=[['name','description','styleUrl','longitude','latitude','altitude','Polygon/outerBoundaryIs/LinearRing/tessellate','Polygon/outerBoundaryIs/LinearRing/coordinates'],
+      [pn,pd,'#icon-1899-DB4436',clon,clat,0,'',''],
+      ['Polygon',pd,'#poly-D6F6A2-1200-77-nodesc',clon,clat,'',1,co],
+      [pn,pd,'#icon-1899-0288D1',pts[0][0],pts[0][1],0,'',''],
+      [pn,pd,'#icon-1899-0288D1',pts[0][0],pts[0][1],0,'','']];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Circle '+k);
+  }
+  XLSX.writeFile(wb,'circles_final.xlsx');
+  msg.textContent='circles_final.xlsx is ready: Circle 1 to Circle '+N+'.';
+};
+document.getElementById('xl3').onclick=function(){
+  var msg=document.getElementById('xmsg3');
+  if(!window.XLSX){msg.textContent='The Excel library could not be loaded. Check your internet connection and refresh the page.';return;}
+  var cp=document.getElementById('center').value.split(','),lat=parseFloat(cp[0]),lon=parseFloat(cp[1]);
+  if(isNaN(lat)||isNaN(lon)||Math.abs(lat)>90||Math.abs(lon)>180){msg.textContent='The center is not valid. Use the format: 41.08, -104.80';return;}
+  var g=function(id){return document.getElementById(id).value.trim();};
+  var u=+document.getElementById('units').value,N=+document.getElementById('xn').value;
+  var svc=g('bsvc').split('\n').map(function(x){return x.trim();}).filter(Boolean);
+  if(!svc.length)svc=[g('bname')||'Pin'];
+  function desc(i){
+    var o=[];for(var j=0;j<svc.length;j++)o.push(svc[(i+j)%svc.length]);
+    return ['𝗕𝘂𝘀𝗶𝗻𝗲𝘀𝘀 𝗡𝗮𝗺𝗲:',g('bname'),'','𝗕𝘂𝘀𝗶𝗻𝗲𝘀𝘀 𝗔𝗱𝗱𝗿𝗲𝘀𝘀:',g('baddr'),'','𝗕𝘂𝘀𝗶𝗻𝗲𝘀𝘀 𝗣𝗵𝗼𝗻𝗲:',g('bphone'),'','𝗕𝘂𝘀𝗶𝗻𝗲𝘀𝘀 𝗗𝗲𝘀𝗰𝗿𝗶𝗽𝘁𝗶𝗼𝗻:',g('bdesc'),'','𝗦𝗲𝗿𝘃𝗶𝗰𝗲𝘀:']
+      .concat(o,['','𝗚𝗼𝗼𝗴𝗹𝗲 𝗠𝘆 𝗕𝘂𝘀𝗶𝗻𝗲𝘀𝘀 𝗣𝗿𝗼𝗳𝗶𝗹𝗲:\t',g('bgmb'),'','𝗪𝗲𝗯𝘀𝗶𝘁𝗲 𝗟𝗶𝗻𝗸:',g('bweb')]).join('\n');
+  }
+  var ICON='#icon-1899-0288D1',POLY='#poly-BDBDBD-2000-102-nodesc',wb=XLSX.utils.book_new(),sheets=0;
+  for(var a=1;a<=N;a+=5){
+    var rows=[['name','styleUrl','description','longitude','latitude']],i=0;
+    rows.push([svc[0],ICON,desc(0),+lon.toFixed(6),+lat.toFixed(6)]);i=1;
+    for(var k=a;k<=Math.min(N,a+4);k++){
+      for(var t=0;t<=360;t++){
+        var q=dest(lat,lon,k*u,((359-t+360)%360)*Math.PI/180);
+        rows.push([svc[i%svc.length],(i%4===0)?POLY:ICON,desc(i),+q[0].toFixed(6),+q[1].toFixed(6)]);i++;
+      }
+    }
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Map '+(++sheets));
+  }
+  XLSX.writeFile(wb,'final_map.xlsx');
+  msg.textContent='final_map.xlsx is ready: '+sheets+' sheet(s), Circle 1 to Circle '+N+', including the business location pin.';
+};
+document.getElementById('dl').onclick=function(){
+  var t=document.getElementById('out').value;if(t.indexOf('<kml')<0)return;
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/vnd.google-earth.kml+xml'}));
+  a.download='circles.kml';document.body.appendChild(a);a.click();a.remove();
+};
+document.getElementById('cp').onclick=function(){
+  var o=document.getElementById('out');o.select();
+  try{navigator.clipboard.writeText(o.value);}catch(e){document.execCommand('copy');}
+};
+</script>
+
+<!-- ================= UI ENHANCEMENTS (presentation only) ================= -->
+<script>
+(function(){
+  var $=function(s,c){return (c||document).querySelector(s);},$$=function(s,c){return [].slice.call((c||document).querySelectorAll(s));};
+  $('#yr').textContent=new Date().getFullYear();
+
+  // Theme toggle
+  $('#themeBtn').addEventListener('click',function(){
+    var r=document.documentElement,t=r.getAttribute('data-theme')==='light'?'dark':'light';
+    r.setAttribute('data-theme',t);try{localStorage.setItem('kml-theme',t);}catch(e){}
+  });
+
+  // Lock: forget the saved key and return to the password screen
+  $('#lockBtn').addEventListener('click',function(){
+    try{localStorage.removeItem('ro-kml-key');sessionStorage.removeItem('ro-kml-key');}catch(e){}
+    location.reload();
+  });
+
+  // Tabs
+  $$('.tab').forEach(function(b){
+    b.addEventListener('click',function(){
+      $$('.tab').forEach(function(x){x.classList.toggle('on',x===b);});
+      $$('.panel').forEach(function(p){p.classList.toggle('on',p.id===b.dataset.tab);});
+    });
+  });
+
+  // Toast
+  var toast=$('#toast'),tt;
+  function show(msg){$('span',toast).textContent=msg;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show');},2400);}
+
+  // Flash status notes whenever the tool updates them
+  ['xmsg','xmsg2','xmsg3'].forEach(function(id){
+    var el=document.getElementById(id);
+    new MutationObserver(function(){el.classList.add('flash');setTimeout(function(){el.classList.remove('flash');},1600);
+      if(/ready/.test(el.textContent))show(el.textContent.split(':')[0]);}).observe(el,{childList:true,characterData:true,subtree:true});
+  });
+  $('#gen').addEventListener('click',function(){var v=$('#out').value;show(v.indexOf('<kml')>=0?'KML generated':'Check the center coordinates');});
+  $('#cp').addEventListener('click',function(){if($('#out').value)show('Copied to clipboard');});
+  $('#dl').addEventListener('click',function(){if($('#out').value.indexOf('<kml')>=0)show('circles.kml downloaded');});
+
+  // Scroll reveal
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+    $$('.reveal').forEach(function(el){io.observe(el);});
+  }else $$('.reveal').forEach(function(el){el.classList.add('in');});
+})();
+</script>
+</body>
+</html>
