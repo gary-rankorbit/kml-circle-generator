@@ -6,7 +6,7 @@
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rank Orbit · Private tool</title>
+<title>Rank Orbit · Private tools</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -71,11 +71,11 @@ html.auto .card{visibility:hidden}
     <div class="brand">
       <img src="assets/rankorbit-logo-light-text.png" alt="Rank Orbit">
       <span class="sep"></span>
-      <span class="tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>KML Generator</span>
+      <span class="tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Geo Tools</span>
     </div>
     <div class="lock"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-    <h1>Private tool</h1>
-    <p class="sub">This generator is for the Rank Orbit team only.<br>Enter the password to continue.</p>
+    <h1>Private tools</h1>
+    <p class="sub">These tools are for the Rank Orbit team only.<br>Enter the password to continue.</p>
     <form id="f" autocomplete="on">
       <input type="text" name="username" value="rankorbit-kml" autocomplete="username" hidden>
       <label for="pw">Password</label>
@@ -106,10 +106,18 @@ html.auto .card{visibility:hidden}
       return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(P.s),iterations:P.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},true,['decrypt']);
     });
   }
+  // Replace this page with the decrypted one. document.open() is ignored while
+  // the page is still being parsed, so wait until parsing has finished.
+  function ready(){
+    return new Promise(function(res){
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(res,0);},{once:true});
+      else setTimeout(res,0);
+    });
+  }
   function show(key){
     return crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(P.i)},key,b64d(P.c)).then(function(buf){
       var html=new TextDecoder().decode(buf);
-      document.open();document.write(html);document.close();
+      return ready().then(function(){document.open();document.write(html);document.close();});
     });
   }
   function save(key,persist){
